@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak Lab | Diet Code</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;600;800&family=Clicker+Script&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #050505; --coke-red: #F40000; --text: #ffffff; --sub-text: #666; --border: rgba(255, 255, 255, 0.08); }
+        
+        body { 
+            background: var(--bg); 
+            margin: 0; 
+            font-family: 'Outfit', sans-serif; 
+            color: var(--text); 
+            overflow: hidden; 
+            transition: background 1s cubic-bezier(0.65, 0, 0.35, 1); 
+        }
+
+        #loader { 
+            position: fixed; inset: 0; 
+            display: flex; justify-content: center; align-items: center; 
+            flex-direction: column; text-align: center; 
+        }
+
+        /* TIGHT BRANDING STACK */
+        .brand-stack { 
+            display: flex; flex-direction: column; align-items: center; 
+            gap: 10px; margin-bottom: 30px; 
+        }
+
+        .streak-lab-title { 
+            font-family: 'DM Serif Display', serif; 
+            font-size: 3rem; font-weight: 800; font-style: italic; 
+            letter-spacing: -1px; line-height: 1; margin: 0; 
+        }
+
+        .by-text { 
+            font-family: 'Outfit', sans-serif; 
+            font-weight: 600; font-size: 0.65rem; 
+            letter-spacing: 6px; margin: 5px 0; opacity: 0.4; 
+        }
+
+        /* SIGNATURE DIET CODE LOGO */
+        .diet-code-logo { position: relative; display: inline-block; }
+        .diet-text { 
+            font-family: 'Clicker Script', cursive; 
+            font-size: 2.4rem; position: absolute; 
+            top: -15px; left: 45px; color: var(--text); 
+            transform: rotate(-5deg); transition: color 1s; z-index: 2; 
+        }
+        .code-text { 
+            font-family: 'DM Serif Display', serif; 
+            font-size: 4.2rem; font-style: italic; 
+            color: var(--coke-red); line-height: 1; 
+            margin: 0; letter-spacing: -2px; font-weight: 800; 
+        }
+
+        #loadProgress { 
+            font-size: 2.5rem; font-weight: 800; 
+            margin: 10px 0; font-variant-numeric: tabular-nums; opacity: 0.8; 
+        }
+
+        .loader-icon { 
+            width: 18px; height: 18px; 
+            border: 2px solid var(--border); border-top: 2px solid var(--coke-red); 
+            border-radius: 50%; animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="brand-stack">
+            <h1 class="streak-lab-title">STREAK LAB</h1>
+            <p class="by-text">BY</p>
+            <div class="diet-code-logo" id="loaderLogo">
+                <span class="diet-text">Diet</span>
+                <p class="code-text">Code</p>
+            </div>
+        </div>
+        
+        <h2 id="loadProgress">0%</h2>
+        <div class="loader-icon"></div>
+        <p id="loaderStatus" style="color: var(--sub-text); letter-spacing: 5px; font-weight: 800; font-size: 0.55rem; text-transform: uppercase; margin-top: 10px;">Booting System...</p>
+    </div>
+
+    <script>
+        let count = 0;
+        const progressTxt = document.getElementById('loadProgress');
+        const loaderStatus = document.getElementById('loaderStatus');
+        const loaderDietText = document.querySelector('#loaderLogo .diet-text');
+        
+        const loadInt = setInterval(() => {
+            count += Math.floor(Math.random() * 3) + 2; 
+
+            // LIQUID SILVER LOGIC
+            if (count >= 30 && count <= 75) {
+                document.body.style.background = "#cfcfcf";
+                progressTxt.style.color = "#1a1a1a";
+                loaderStatus.innerText = "UPDATING TO SILVER...";
+                loaderDietText.style.color = "black";
+            } else {
+                document.body.style.background = "#050505";
+                progressTxt.style.color = "white";
+                loaderStatus.innerText = "ZERO SUGAR SYNCING...";
+                loaderDietText.style.color = "white";
+            }
+
+            if(count >= 100) {
+                count = 100;
+                clearInterval(loadInt);
+                document.body.style.background = "#050505";
+                
+                // Teleport to Dashboard
+                setTimeout(() => { 
+                    window.location.href = 'dashboard.html'; 
+                }, 800);
+            }
+            progressTxt.innerText = count + "%";
+        }, 120);
+    </script>
+</body>
+</html>

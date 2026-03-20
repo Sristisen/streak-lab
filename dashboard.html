@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak Lab | Master Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;600;800&family=Clicker+Script&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030303; --sidebar: #080808; --coke-red: #F40000;
+            --diet-silver: #f0f0f0; --text: #ffffff; --border: rgba(255, 255, 255, 0.05);
+        }
+        body.diet-light-mode {
+            --bg: #d1d1d1; --sidebar: #e0e0e0; --text: #111; --border: rgba(0, 0, 0, 0.1);
+        }
+        body { background: var(--bg); margin: 0; font-family: 'Outfit', sans-serif; color: var(--text); transition: 0.5s; overflow-x: hidden; }
+        .app-container { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+
+        /* --- SIDEBAR & TOGGLE --- */
+        .sidebar { background: var(--sidebar); padding: 30px 20px; border-right: 1px solid var(--border); height: 100vh; position: sticky; top: 0; z-index: 100; }
+        .toggle-box { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 10px 15px; border-radius: 50px; margin-bottom: 30px; }
+        .switch { position: relative; width: 34px; height: 18px; cursor: pointer; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #333; border-radius: 34px; transition: 0.4s; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.4s; }
+        input:checked + .slider { background: var(--coke-red); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        .logo-area { position: relative; margin-bottom: 50px; }
+        .diet-script { font-family: 'Clicker Script'; font-size: 2.2rem; position: absolute; top: -18px; left: 15px; color: var(--coke-red); }
+        .code-serif { font-family: 'DM Serif Display'; font-size: 3.2rem; color: var(--text); font-style: italic; margin: 0; line-height: 1; }
+
+        .nav-item { padding: 15px 20px; margin-bottom: 10px; border-radius: 12px; font-weight: 800; cursor: pointer; color: #666; display: flex; align-items: center; transition: 0.3s; }
+        .nav-item.active { background: var(--coke-red); color: white; }
+
+        /* --- FINAL ANIMATION LAYER --- */
+        #reportTransition { position: fixed; inset: 0; background: #030303; z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        
+        .soda-pool { 
+            position: absolute; bottom: -100%; left: 0; width: 100%; height: 50%; 
+            background: linear-gradient(to top, #0a0808 0%, #1a1a1a 70%, transparent 100%); 
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1); z-index: 1; 
+        }
+        .soda-pool.active { transform: translateY(-100%); }
+        
+        .jumping-can { 
+            width: 80px; height: 180px; background: var(--coke-red); border-radius: 12px; 
+            border-top: 10px solid #ccc; border-bottom: 8px solid #ccc; position: relative; 
+            z-index: 5; display: flex; align-items: center; justify-content: center;
+        }
+        .can-brand-label {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            font-family: 'DM Serif Display'; font-size: 0.8rem; font-style: italic;
+            color: white; text-transform: uppercase; white-space: nowrap; letter-spacing: 1.2px;
+        }
+
+        /* FIXED: Vertical can now disappears at 100% */
+        .animate-jump { animation: canJump 3s forwards cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+        @keyframes canJump { 
+            0% { transform: translateY(1000px); } 
+            40% { transform: translateY(-200px) rotate(10deg); } 
+            70% { transform: translateY(0) scale(1.2); } 
+            100% { transform: scale(0.9) translateY(40px); opacity: 0; } 
+        }
+
+        .soda-river {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 60px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 15px rgba(255,255,255, 0.3);
+            border-top: 5px solid rgba(255,255,255, 0.5);
+            transition: transform 1.5s ease-out; z-index: 1;
+            transform: translateY(100%);
+        }
+        .soda-river.active { transform: translateY(0); animation: wavyFlow 4s infinite linear; }
+        
+        @keyframes wavyFlow {
+            0%, 100% { border-top-left-radius: 20px 10px; border-top-right-radius: 50px 30px; }
+            50% { border-top-left-radius: 50px 30px; border-top-right-radius: 20px 10px; }
+        }
+        
+        .horizontal-can { 
+            position: absolute; bottom: 20px; left: 20px;
+            width: 180px; height: 80px;
+            background: var(--coke-red); border-radius: 12px; 
+            border-left: 10px solid #ccc; border-right: 8px solid #ccc; 
+            z-index: 5; display: flex; align-items: center; justify-content: center;
+            opacity: 0;
+            transition: transform 1s ease, opacity 0.5s ease;
+        }
+        
+        .horizontal-can .can-brand-label {
+            position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'DM Serif Display'; font-size: 0.8rem; font-style: italic;
+            color: white; text-transform: uppercase; white-space: nowrap; letter-spacing: 1.2px;
+        }
+
+        .animate-spill-can { transform: rotate(-10deg); opacity: 1; }
+
+        .question-box { text-align: center; z-index: 10; display: none; margin-bottom: 60px; }
+        .q-btn { width: 140px; height: 180px; border-radius: 24px; font-weight: 900; border: none; cursor: pointer; font-size: 1.1rem; }
+
+        /* --- DASHBOARD STYLING (RESTORED) --- */
+        main { padding: 60px; }
+        .header-brand { display: flex; align-items: baseline; gap: 10px; margin-bottom: 50px; }
+        .title-serif { font-family: 'DM Serif Display'; font-size: 3.5rem; text-transform: uppercase; margin: 0; }
+        .title-script { font-family: 'Clicker Script'; font-size: 4rem; color: var(--coke-red); }
+
+        .glass-card { background: rgba(255,255,255,0.02); padding: 40px; border-radius: 40px; border: 1px solid var(--border); margin-bottom: 30px; }
+        
+        /* RESTORED CAN SHELF */
+        .can-shelf { display: flex; flex-wrap: wrap; gap: 8px; margin: 25px 0; }
+        .inventory-can { width: 14px; height: 36px; background: rgba(255,255,255,0.05); border-radius: 3px; border-top: 3px solid transparent; }
+        .toggled-red { background: var(--coke-red); border-top-color: #ff5e5e; box-shadow: 0 0 10px rgba(244,0,0,0.3); }
+        .toggled-silver { background: var(--diet-silver); border-top-color: #ffffff; }
+        .toggled-blue { background: #0084ff; border-top-color: #5dc0ff; }
+
+        .report-img { width: 100%; border-radius: 24px; border: 1px solid var(--border); margin-bottom: 40px; display: block; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="reportTransition">
+        <div class="soda-pool" id="liquidSpill"></div>
+        
+        <div id="qBox" class="question-box">
+            <h2 id="pText" style="font-family:'DM Serif Display'; font-size:4.5rem; font-style:italic; color:white; margin-bottom: 40px;">Are you nervous?</h2>
+            <div id="pBtns" style="display:flex; gap:30px; justify-content:center;">
+                <button onclick="nervousYes()" class="q-btn" style="background:#fff; color:red;">YES</button>
+                <button onclick="exitTransition()" class="q-btn" style="background:#111; color:#fff;">NO</button>
+            </div>
+        </div>
+
+        <div class="soda-river" id="liquidRiver"></div>
+
+        <div class="horizontal-can" id="spillCan">
+            <div class="can-brand-label">STREAK LABS_DIET CODE</div>
+        </div>
+
+        <div class="jumping-can" id="animCan">
+            <div class="can-brand-label">STREAK LABS_DIET CODE</div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="toggle-box">
+                <span style="font-size:0.6rem; font-weight:800; opacity:0.6;">DIET MODE</span>
+                <label class="switch"><input type="checkbox" id="modeToggle" onchange="toggleMode()"><span class="slider"></span></label>
+            </div>
+            <div class="logo-area">
+                <span class="diet-script">Diet</span>
+                <h1 class="code-serif">Code</h1>
+            </div>
+            <nav>
+                <div id="navDash" class="nav-item active" onclick="showView('dashboard')">⚡ DASHBOARD</div>
+                <div id="navRepo" class="nav-item" onclick="startAnimation()">📊 REPORTS</div>
+            </nav>
+        </aside>
+
+        <main>
+            <div class="header-brand">
+                <h1 class="title-serif">STREAK LAB</h1>
+                <span class="title-script">by Diet Code</span>
+            </div>
+
+            <section id="dashboardView" class="view-section active">
+                <div class="glass-card">
+                    <input type="text" id="habitInput" style="width:65%; background:#000; border:1px solid #222; padding:20px; border-radius:50px; color:white; outline:none;" placeholder="Add new habit parameter...">
+                    <button onclick="addHabit()" style="padding:20px 50px; background:#fff; border-radius:50px; border:none; font-weight:800; cursor:pointer; margin-left:15px;">EXECUTE</button>
+                </div>
+                <div id="habitContainer"></div>
+            </section>
+
+            <section id="reportsView" class="view-section">
+                <div class="glass-card">
+                    <h2 style="font-family:'DM Serif Display'; font-size:3.5rem; margin-bottom: 40px;">REFRESHINGLY PRODUCTIVE</h2>
+                    <img src="report1.png" class="report-img" alt="Report 1">
+                    <img src="report2.png" class="report-img" alt="Report 2">
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let habits = JSON.parse(localStorage.getItem('streak_final_prod')) || [];
+
+        function toggleMode() { document.body.classList.toggle('diet-light-mode', document.getElementById('modeToggle').checked); }
+
+        function addHabit() {
+            const val = document.getElementById('habitInput').value;
+            if(!val) return;
+            habits.push({ id: Date.now(), name: val, streak: 0 });
+            document.getElementById('habitInput').value = '';
+            render();
+        }
+
+        /* RESTORED RENDER LOGIC FOR CANS */
+        function render() {
+            const container = document.getElementById('habitContainer');
+            container.innerHTML = '';
+            habits.forEach(h => {
+                const card = document.createElement('div');
+                card.className = 'glass-card';
+                let cans = '';
+                for(let i=1; i <= Math.max(h.streak + 1, 21); i++) {
+                    let color = '';
+                    if(i <= h.streak) {
+                        if(i <= 21) color = 'toggled-red';
+                        else if(i <= 42) color = 'toggled-silver';
+                        else color = 'toggled-blue';
+                    }
+                    cans += `<div class="inventory-can ${color}"></div>`;
+                }
+                card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="font-family:'DM Serif Display'; font-size:2.5rem;">${h.name}</h2><span style="color:var(--coke-red); font-size:3.5rem; font-weight:800;">${h.streak}</span></div><div class="can-shelf">${cans}</div><button onclick="logDay(${h.id})" style="width:100%; padding:20px; border-radius:50px; background:#fff; font-weight:900; cursor:pointer; border:none; font-size:1.1rem;">LOG DAY ${h.streak + 1}</button>`;
+                container.appendChild(card);
+            });
+            localStorage.setItem('streak_final_prod', JSON.stringify(habits));
+        }
+
+        function logDay(id) { habits.find(x => x.id === id).streak++; render(); }
+
+        function startAnimation() {
+            const trans = document.getElementById('reportTransition');
+            trans.style.display = 'flex';
+            document.getElementById('animCan').classList.add('animate-jump');
+            setTimeout(() => { document.getElementById('liquidSpill').classList.add('active'); }, 1200);
+            setTimeout(() => { document.getElementById('qBox').style.display = 'block'; }, 2200);
+            setTimeout(() => {
+                const can = document.getElementById('spillCan');
+                can.classList.add('animate-spill-can');
+                document.getElementById('liquidRiver').classList.add('active');
+            }, 2500); 
+        }
+
+        function nervousYes() {
+            document.getElementById('pText').innerText = "Don't be nervous, you did your best.";
+            document.getElementById('pBtns').innerHTML = `<button onclick="exitTransition()" style="padding:22px 80px; background:#fff; border-radius:50px; font-weight:900; cursor:pointer; color:#000;">VIEW REPORTS</button>`;
+        }
+
+        function exitTransition() {
+            document.getElementById('reportTransition').style.display = 'none';
+            document.getElementById('liquidSpill').classList.remove('active');
+            document.getElementById('animCan').classList.remove('animate-jump');
+            document.getElementById('liquidRiver').classList.remove('active');
+            document.getElementById('spillCan').classList.remove('animate-spill-can');
+            document.getElementById('qBox').style.display = 'none';
+            document.getElementById('pText').innerText = "Are you nervous?";
+            document.getElementById('pBtns').innerHTML = `<button onclick="nervousYes()" class="q-btn" style="background:#fff; color:red;">YES</button><button onclick="exitTransition()" class="q-btn" style="background:#111; color:#fff;">NO</button>`;
+            showView('reports');
+        }
+
+        function showView(view) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(view + 'View').classList.add('active');
+            document.getElementById(view === 'dashboard' ? 'navDash' : 'navRepo').classList.add('active');
+        }
+        render();
+    </script>
+</body>
+</html>
